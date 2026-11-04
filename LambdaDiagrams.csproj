@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="LambdaDiagrams.cs" />
+    <Compile Include="Server.cs" />
+    <Compile Include="Interpreter.cs" />
+    <Compile Include="Arithmetic.cs" />
+    <Compile Include="ChurchLibrary.cs" />
+    <Compile Include="ExpressionStore.cs" />
+    <Content Include="wwwroot/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

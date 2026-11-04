@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <title>Lambda // The Diagram Arcade</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Lambda home"><span class="brand-icon">λ</span><span>LAMBDA<span class="brand-sub">THE DIAGRAM ARCADE</span></span></a>
+    <span class="connection"><i></i> LOCAL SESSION <span class="version">// V.02</span><button id="quit-app" type="button">QUIT APP</button></span>
+  </header>
+  <main>
+    <p id="local-file-notice" hidden>This page needs the local C# app to generate diagrams. Run LambdaDiagrams.exe, then <a href="http://localhost:5080">open the app at localhost:5080 ↗</a>.</p>
+    <section class="intro">
+      <p class="eyebrow"><span>01</span> ENTER THE EXPRESSION</p>
+      <h1>Pure logic.<br><span>Classic circuitry.</span></h1>
+      <p class="lede">Turn lambda calculus into a world of connected lines.<br>Write an expression. Reveal its architecture.</p>
+      <span class="hero-symbol" aria-hidden="true">λ</span>
+    </section>
+    <div class="workspace">
+      <aside class="panel controls">
+        <div class="panel-heading"><h2><span class="small-icon">⌘</span> EXPRESSION DECK</h2><span class="muted">INPUT / 01</span></div>
+        <form id="expression-form">
+          <label for="expression">Your lambda or math expression</label>
+          <div class="editor"><span class="line-number" aria-hidden="true">01</span><textarea id="expression" spellcheck="false" maxlength="1000000" rows="4" aria-describedby="syntax-help">+ * *</textarea></div>
+          <div class="editor-footer"><button id="insert-lambda" class="text-button" type="button">+ Insert λ</button><span>CTRL + ENTER ↵</span></div>
+          <button id="draw" class="primary" type="submit">GENERATE DIAGRAM <span>↗</span></button>
+          <button id="evaluate" class="primary evaluate" type="button">EVALUATE EXPRESSION <span>=</span></button>
+          <p class="integer-help">Functions always come first: <code>+ 2 3</code>, <code>+ 2 (* 3 4)</code>, or <code>+ * *</code>. Every step is a beta reduction.</p>
+        </form>
+        <section class="saved-section" aria-label="Saved expressions">
+          <h3>SAVED EXPRESSIONS</h3>
+          <form id="save-expression-form">
+            <label for="expression-name">Name this expression</label>
+            <input id="expression-name" type="text" maxlength="64" placeholder="e.g. square" autocomplete="off" required>
+            <label for="save-source">Save from</label>
+            <select id="save-source"><option value="input">Input expression</option><option id="save-result-option" value="result" disabled>Final result</option></select>
+            <button id="save-expression" type="submit">SAVE NAME</button>
+          </form>
+          <p class="saved-hint">Saved locally across app restarts. Use the name as a word: <code>square 5</code>. Click a name to load it.</p>
+          <p id="saved-status" role="status" aria-live="polite"></p>
+          <div id="saved-list"></div>
+        </section>
+        <div class="section-label">QUICK LOAD <span>// SELECT A CLASSIC</span></div>
+        <div class="presets" id="presets">
+          <button type="button" data-preset="identity"><span>01</span> Identity <small>I</small></button>
+          <button type="button" data-preset="true"><span>02</span> True <small>K</small></button>
+          <button type="button" data-preset="church"><span>03</span> Church two <small>2</small></button>
+          <button type="button" data-preset="s"><span>04</span> S combinator <small>S</small></button>
+          <button type="button" data-preset="y"><span>05</span> Y combinator <small>Y</small></button>
+          <button type="button" data-preset="free"><span>06</span> Free variable <small>↗</small></button>
+          <button type="button" data-preset="add"><span>07</span> Add 2 + 3 <small>5</small></button>
+          <button type="button" data-preset="negative"><span>08</span> Signed integer <small>-3</small></button>
+          <button type="button" data-preset="grouping"><span>09</span> Nested calls <small>14</small></button>
+          <button type="button" data-preset="quotient"><span>10</span> Quotient <small>÷</small></button>
+          <button type="button" data-preset="square"><span>11</span> Square x <small>25</small></button>
+          <button type="button" data-preset="power"><span>12</span> Power of two <small>^</small></button>
+          <button type="button" data-preset="operatorAdd"><span>13</span> Addition <small>λ</small></button>
+          <button type="button" data-preset="operatorMultiply"><span>14</span> Multiplication <small>λ</small></button>
+          <button type="button" data-preset="higher" class="active" aria-pressed="true"><span>15</span> Multiply + itself <small>λ</small></button>
+        </div>
+        <details class="syntax"><summary>CHURCH TOOLBOX <span>+</span></summary>
+          <p><code>add = λm n f x.m f (n f x)</code></p>
+          <p><code>multiply = λm n f.m (n f)</code></p>
+          <p><code>power = λm n f x.n m f x</code></p>
+          <p>Also: <code>successor</code>, <code>predecessor</code>, <code>subtract</code>, <code>divide</code>, <code>modulo</code>, <code>iszero</code>, <code>lessEqual</code>, <code>true</code>, <code>false</code>, <code>pair</code>, <code>first</code>, <code>second</code>, <code>negate</code>, <code>fix</code>, <code>zero</code>.</p>
+          <p>Names expand into closed lambda terms before drawing. They are ordinary functions you can pass, combine, or partially apply. A bound name such as <code>λmultiply.multiply</code> shadows its library definition.</p>
+        </details>
+        <details class="syntax" id="syntax-help"><summary>HOW TO PLAY <span>+</span></summary>
+          <p>Symbols <code>+ - * / % ^</code> are ordinary prefix functions: <code>add subtract multiply divide modulo power</code>. <code>+ 2 3</code> adds two and three; <code>+ * *</code> adds multiplication to itself. Symbols and words work identically as functions or arguments.</p>
+          <p>Application always groups left: <code>f x y = (f x) y</code>. Group nested calls explicitly: <code>+ 2 (* 3 4)</code> gives 14. There is no infix arithmetic or operator precedence; <code>2 + 3</code> means <code>(2 +) 3</code>, not addition. Partial applications such as <code>+ 2</code> are valid functions.</p>
+          <p>Church subtraction stops at zero, and division gives an integer quotient. These are untyped functions, so nonnumeric arguments can return functions. Signed pairs and decimal/fraction triples are data encodings; the natural-number operators do not implement signed or rational arithmetic. Division by zero may not terminate.</p>
+          <p>Lambda: <code>λx.x</code> or <code>\x.x</code>. Bind multiple names with <code>λx y.x</code>. <code>(λx.* x x) 5</code> gives 25. Attached minus denotes a signed literal: <code>-3</code>. A separated minus is subtraction: <code>- 5 2</code>. Use <code>negate 3</code> to construct a signed pair explicitly. Separate names with spaces; <code>xy</code> is one name.</p>
+          <p>Generate draws the fully expanded lambda structure. Evaluate performs beta substitution only, including inside function bodies and numeral encodings. No numeric shortcuts or opaque operator nodes are used.</p>
+          <p>Pause, step, stop, or change the pace above the diagram. Results appear only on completion. Limits: 1,000 steps, 100,000 nodes, 180 levels, 100 literal digits, work/time limits, and a 16 MB trace. Large Church calculations may hit these limits.</p>
+        </details>
+      </aside>
+      <section class="panel output" aria-label="Tromp diagram viewer">
+        <div class="panel-heading"><h2><span class="live-dot"></span> TROMP VIEWPORT</h2><span id="view-state" class="view-state">READY</span></div>
+        <div id="playback-controls" class="playback-controls" hidden aria-label="Reduction playback">
+          <button id="pause" type="button">PAUSE</button>
+          <button id="next-step" type="button">STEP →</button>
+          <button id="stop" type="button">STOP</button>
+          <label for="playback-speed">PACE</label>
+          <select id="playback-speed"><option value="1500">SLOW</option><option value="650" selected>NORMAL</option><option value="200">FAST</option></select>
+          <output id="step-number" aria-live="polite">STEP 0</output>
+        </div>
+        <div class="viewport" id="viewport" tabindex="0" aria-label="Scrollable diagram. Use zoom controls to resize.">
+          <div class="coordinates" aria-hidden="true">λ / STRUCTURAL PROJECTION</div>
+          <div id="diagram-stage" class="diagram-stage"></div>
+          <div class="viewport-stamp" id="projection-mode" aria-hidden="true">INPUT / STRUCTURAL VIEW</div>
+        </div>
+        <div class="viewer-tools">
+          <div class="zoom-controls"><button type="button" id="zoom-out" aria-label="Zoom out">−</button><input id="zoom-value" type="number" step="any" value="100" aria-label="Zoom percentage"><span>%</span><button type="button" id="zoom-in" aria-label="Zoom in">+</button><button type="button" id="fit">FIT</button></div>
+          <button type="button" id="export" class="export" disabled>↓ <span>EXPORT SVG</span></button>
+        </div>
+        <div class="telemetry"><span><b id="stroke-count">—</b> SEGMENTS</span><span><b id="free-count">—</b> FREE REFERENCES</span><span class="vector-tag">SVG / VECTOR</span></div>
+        <section id="evaluation-result" class="evaluation-result" aria-label="Evaluation result" hidden><div class="result-bar"><h3 id="result-heading">NORMAL FORM</h3><button id="copy-result" type="button" disabled>COPY EXPRESSION</button></div><p id="numeric-result"></p><pre id="normal-form" tabindex="0"></pre></section>
+      </section>
+    </div>
+    <div class="status-row"><span id="status" role="status" aria-live="polite">Initializing diagram…</span><span class="session-tag">PLAYER ONE / CREATIVE MODE</span></div>
+    <section class="legend" aria-label="Diagram notation guide">
+      <div><span class="legend-number">01</span><span class="glyph abstraction" aria-hidden="true"></span><div><h3>Abstraction</h3><p>A horizontal bar binds a variable.</p></div></div>
+      <div><span class="legend-number">02</span><span class="glyph variable" aria-hidden="true"></span><div><h3>Variable</h3><p>A vertical line reaches its binder.</p></div></div>
+      <div><span class="legend-number">03</span><span class="glyph application" aria-hidden="true"></span><div><h3>Application</h3><p>A lower link connects two terms.</p></div></div>
+    </section>
+    <footer><span>BUILT FROM λ. CONNECTED BY LOGIC.</span><span>TROMP NOTATION <span class="accent">↗</span></span></footer>
+  </main>
+</body>
+</html>
